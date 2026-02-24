@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - Xpense Track</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      --body-bg: linear-gradient(180deg, #f5f3ff 0%, #fafafa 100%);
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      --card-bg: white;
+      --card-shadow: 0 4px 20px -2px rgba(79, 70, 229, 0.08);
+      --accent-color: #4f46e5;
+      font-family: system-ui, sans-serif;
+      background: var(--body-bg);
+      color: var(--text-primary);
+      transition: background 0.4s, color 0.4s;
+    }
+    body.dark-mode {
+      --body-bg: #111827;
+      --text-primary: #f9fafb;
+      --text-secondary: #9ca3af;
+      --card-bg: #1f293b;
+      --card-shadow: 0 4px 20px -2px rgba(0,0,0,0.3);
+    }
+    .hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white; padding: 60px 20px; position: relative;
+    }
+    .user-profile {
+      position: absolute; top: 20px; right: 40px;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .theme-toggle { cursor: pointer; font-size: 1.5rem; }
+    .user-icon {
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%; width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.3s;
+    }
+    .user-icon:hover { background: rgba(255,255,255,0.3); }
+    .hero h1 { font-size: 2.5rem; font-weight: bold; }
+    .container {
+      max-width: 800px;
+      margin: -30px auto 50px;
+      padding: 0 20px;
+    }
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 2.5rem;
+      box-shadow: var(--card-shadow);
+      line-height: 1.7;
+      margin-bottom: 2rem;
+    }
+    .card h2 {
+      font-size: 2.25rem;
+      font-weight: bold;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, var(--accent-color) 0%, #db2777 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: bold;
+      margin-bottom: 1.5rem;
+      color: var(--text-primary);
+      position: relative;
+      display: inline-block;
+      padding-bottom: 0.5rem;
+    }
+    .card h2::after {
+      content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 60px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent-color), #db2777);
+    }
+
+    .card p { margin-bottom: 1rem; color: var(--text-secondary); }
+    .card a { color: var(--accent-color); text-decoration: none; font-weight: 500; }
+    .card a:hover { text-decoration: underline; }
+    .card ul { list-style-position: inside; padding-left: 1rem; margin-bottom: 1rem; color: var(--text-secondary); }
+
+    /* New Dynamic & Colorful Styles */
+    .section-title {
+      text-align: center;
+      font-size: 2.25rem;
+      font-weight: bold;
+      margin-bottom: 2.5rem;
+      color: var(--text-primary);
+      /* New Gradient Style for Titles */
+      background: linear-gradient(135deg, var(--accent-color) 0%, #db2777 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      position: relative;
+      padding-bottom: 0.75rem;
+    }
+    .section-title::after {
+      content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 60px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent-color), #db2777);
+    }
+
+    .features-grid, .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feature-item {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .feature-item:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.15);
+    }
+    .feature-item svg {
+      width: 48px; height: 48px;
+      color: var(--accent-color);
+      margin-bottom: 1rem;
+    }
+    .feature-item h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    .feature-item p { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; }
+
+    /* Animation */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* Footer Styles */
+    /* New Contact Form Styles */
+    .contact-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    .contact-form input, .contact-form textarea {
+        width: 100%;
+        padding: 0.85rem;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        background: #f9fafb;
+        color: var(--text-primary);
+        font-size: 1rem;
+        font-family: inherit;
+        transition: border 0.3s, box-shadow 0.3s;
+    }
+    body.dark-mode .contact-form input, body.dark-mode .contact-form textarea {
+        background: #374151;
+        border-color: #4b5563;
+    }
+    .contact-form input:focus, .contact-form textarea:focus {
+        border-color: var(--accent-color);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(79,70,229,0.25);
+    }
+    .contact-form textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+    .contact-form button {
+        padding: 0.85rem;
+        border: none;
+        border-radius: 8px;
+        background: linear-gradient(45deg, var(--accent-color), #db2777);
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+    /* Toast Notification Styles */
+    .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #1f2937;
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.3s;
+        z-index: 1000;
+    }
+    .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    .toast.success {
+        background: #059669;
+    }
+    .toast.error {
+        background: #dc2626;
+    }
+
+    .site-footer {
+        text-align: center;
+        padding: 2rem 1rem;
+        margin-top: 50px;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        border-top: 1px solid #e5e7eb;
+        font-weight: 500;
+        text-shadow: 0 1px 2px var(--card-bg);
+    }
+    body.dark-mode .site-footer { border-top-color: #374151; }
+    .site-footer p { margin-bottom: 0.5rem; }
+    .site-footer a {
+        color: var(--accent-color);
+        text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="user-profile">
+      <div class="theme-toggle" id="theme-toggle">
+        <span class="light-icon">☀️</span>
+        <span class="dark-icon" style="display:none;">🌙</span>
+      </div>
+      <a href="/dashboard" class="user-icon" title="Back to Home">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="28" height="28">
+          <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0L2.41 11.47a.75.75 0 101.06 1.06l8-8z"></path>
+          <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"></path>
+        </svg>
+      </a>
+    </div>
+    <h1>About Xpense Track</h1>
+  </div>
+
+  <div class="container">
+    <div class="card fade-in" style="text-align: center;">
+      <h2 style="display: inline-block;">Our Mission</h2>
+      <p>Xpense Track was created to provide a simple, beautiful, and powerful tool for personal expense management. We believe that understanding your finances is the first step toward achieving your financial goals, and we're here to make that process as easy as possible.</p>
+    </div>
+
+    <div class="fade-in">
+      <h2 class="section-title">Key Features</h2>
+      <div class="features-grid">
+        <div class="feature-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0l.879-.659M7.5 12l.879.659c1.171.879 3.07.879 4.242 0L13.5 12m0 0l.879-.659c1.171-.879 3.07-.879 4.242 0l.879.659M7.5 12l.879-.659c1.171-.879 3.07-.879 4.242 0L13.5 12M3 12h18" /></svg>
+          <h3>Track Everything</h3>
+          <p>Log both your expenses and income with detailed descriptions, categories, and dates.</p>
+        </div>
+        <div class="feature-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h12A2.25 2.25 0 0020.25 14.25V3M3.75 21h16.5M16.5 3.75h.008v.008h-.008V3.75z" /></svg>
+          <h3>Visual Dashboards</h3>
+          <p>Analyze your spending habits with beautiful, interactive charts and graphs powered by Chart.js.</p>
+        </div>
+        <div class="feature-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C13.18 7.061 14.289 7.5 15.5 7.5c1.21 0 2.32-.439 3.166-1.136m0 0V3m-3.166 1.136c.621.493 1.282.927 1.994 1.32M3 21h18" /></svg>
+          <h3>Multi-Language</h3>
+          <p>Use the app in your preferred language, with support for English, Spanish, Hindi, and Telugu.</p>
+        </div>
+        <div class="feature-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg>
+          <h3>Light & Dark Mode</h3>
+          <p>Switch between a light and dark theme for a comfortable viewing experience, day or night.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="margin-top: 4rem;">
+      <h2 class="section-title">What's Next?</h2>
+      <div class="features-grid">
+        <div class="feature-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l-3.75 3.75M12 9.75l3.75 3.75M3 19.5h18" /></svg>
+          <h3>CSV Data Import</h3>
+          <p>A much-requested feature to import your existing transaction history from a CSV file to get started even faster.</p>
+        </div>
+        <div class="feature-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
+          <h3>Receipt Scanning</h3>
+          <p>Use your device's camera to scan a receipt, and let AI automatically extract the details and create a transaction for you.</p>
+        </div>
+        <div class="feature-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" /></svg>
+          <h3>Advanced Budgeting</h3>
+          <p>Create specific saving goals (e.g., "Vacation Fund") and track your progress towards them separately from your main budget.</p>
+        </div>
+        <div class="feature-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l-3.75 3.75M12 9.75l3.75 3.75m-7.5-3L4.5 6l-2.25 2.25" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-4.418-3.582-8-8-8s-8 3.582-8 8 3.582 8 8 8 8-3.582 8-8z" /></svg>
+          <h3>Cloud Sync & Backup</h3>
+          <p>Securely back up your data and sync transactions across multiple devices so your financial info is always with you.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card fade-in" style="margin-top: 4rem;" id="contact-section">
+        <h2 class="section-title" style="margin-bottom: 1.5rem;">Contact Us</h2>
+        <p style="text-align: center; max-width: 600px; margin: 0 auto 2.5rem; color: var(--text-secondary);">
+            Have a question, a suggestion, or found a bug? Fill out the form below to get in touch. Your feedback is invaluable!
+        </p>
+        <!-- 
+            IMPORTANT: Replace "YOUR_FORM_ID" with your actual Formspree endpoint ID.
+            1. Go to https://formspree.io/
+            2. Create a new form.
+            3. Copy the endpoint URL and paste it into the 'action' attribute below.
+        -->
+        <form class="contact-form" action="https://formspree.io/f/xovyjbov" method="POST">
+            <input type="email" name="email" placeholder="Your Email" required autocomplete="email">
+            <textarea name="message" placeholder="Your Message" required></textarea>
+            <button type="submit">Send Message</button>
+        </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+      <p>&copy; 2024 Xpense Track. All Rights Reserved.</p>
+      <p>Built with passion to help you manage your finances.</p>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // --- Theme Script ---
+    const themeToggle = document.getElementById('theme-toggle');
+    const lightIcon = themeToggle.querySelector('.light-icon');
+    const darkIcon = themeToggle.querySelector('.dark-icon');
+    const currentTheme = localStorage.getItem('theme');
+
+    if (currentTheme === 'dark') {
+      document.body.classList.add('dark-mode');
+      lightIcon.style.display = 'none'; darkIcon.style.display = 'inline';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const dark = document.body.classList.contains('dark-mode');
+      lightIcon.style.display = dark ? 'none' : 'inline';
+      darkIcon.style.display = dark ? 'inline' : 'none';
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    });
+
+    // --- Dynamic Fade-in-on-Scroll Script ---
+    document.addEventListener('DOMContentLoaded', () => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target); // Optional: stop observing once visible
+          }
+        });
+      }, { threshold: 0.1 }); // Trigger when 10% of the element is visible
+
+      document.querySelectorAll('.fade-in').forEach(element => {
+        observer.observe(element);
+      });
+    });
+
+    // --- Toast Notification Script ---
+    const toast = document.getElementById('toast');
+    function showToast(message, type = 'success') {
+        toast.textContent = message;
+        toast.className = `toast ${type} show`;
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // --- Contact Form AJAX Submission ---
+    const contactForm = document.querySelector('.contact-form');
+    contactForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const data = new FormData(form);
+        const action = form.action;
+        const submitButton = form.querySelector('button');
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Sending...';
+
+        fetch(action, {
+            method: 'POST',
+            body: data,
+            headers: { 'Accept': 'application/json' }
+        }).then(response => {
+            if (response.ok) {
+                showToast('Message sent successfully!', 'success');
+                form.reset();
+            } else {
+                showToast('Oops! Something went wrong.', 'error');
+            }
+        }).catch(() => showToast('Oops! Something went wrong.', 'error'))
+          .finally(() => { submitButton.disabled = false; submitButton.textContent = 'Send Message'; });
+    });
+  </script>
+
+</body>
+</html>

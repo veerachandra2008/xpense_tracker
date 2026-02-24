@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Charts - Expense Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      --body-bg: linear-gradient(180deg, #f5f3ff 0%, #fafafa 100%);
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      --card-bg: white;
+      --card-shadow: 0 4px 20px -2px rgba(79, 70, 229, 0.08);
+      font-family: system-ui, sans-serif;
+      background: var(--body-bg);
+      color: var(--text-primary);
+      transition: background 0.4s, color 0.4s;
+    }
+
+    body.dark-mode {
+      --body-bg: #111827;
+      --text-primary: #f9fafb;
+      --text-secondary: #9ca3af;
+      --card-bg: #1f293b;
+      --card-shadow: 0 4px 20px -2px rgba(0,0,0,0.3);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white; padding: 60px 20px; position: relative;
+    }
+
+    .user-profile {
+      position: absolute; top: 20px; right: 40px;
+      display: flex; align-items: center; gap: 1rem;
+    }
+
+    .theme-toggle { cursor: pointer; font-size: 1.5rem; }
+    .user-icon {
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%; width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.3s;
+    }
+    .user-icon:hover { background: rgba(255,255,255,0.3); }
+
+    .hero h1 { font-size: 2.5rem; font-weight: bold; }
+
+    .container {
+      max-width: 1000px;
+      margin: -30px auto 50px;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: var(--card-shadow);
+    }
+
+    .card-title { font-size: 1.5rem; font-weight: bold; margin-bottom: 1.5rem; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 2rem;
+    }
+
+    button {
+      background: linear-gradient(45deg, #4f46e5, #7c3aed);
+      color: white; border: none; padding: 0.75rem 1rem;
+      border-radius: 8px; cursor: pointer; font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    button:hover { transform: scale(1.05); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+
+    /* Footer */
+    .site-footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      margin-top: 50px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      border-top: 1px solid #e5e7eb;
+      font-weight: 500;
+      text-shadow: 0 1px 2px var(--card-bg);
+    }
+    body.dark-mode .site-footer { border-top-color: #374151; }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="user-profile">
+      <div class="theme-toggle" id="theme-toggle">
+        <span class="light-icon">☀️</span>
+        <span class="dark-icon" style="display:none;">🌙</span>
+      </div>
+
+      <a href="/dashboard" class="user-icon" title="Back to Home">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="28" height="28">
+          <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0L2.41 11.47a.75.75 0 101.06 1.06l8-8z"></path>
+          <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"></path>
+        </svg>
+      </a>
+    </div>
+
+    <h1>Expense Analysis Dashboard</h1>
+  </div>
+
+  <div class="container">
+
+    <!-- Summary Card -->
+    <div class="card summary" style="text-align:center; margin-bottom:2rem;">
+      <h2 class="card-title">This Month Summary</h2>
+      <p id="summary-expense">Total Expenses: ₹0</p>
+      <p id="summary-income">Total Income: ₹0</p>
+      <p id="summary-balance">Net Balance: ₹0</p>
+
+      <button onclick="downloadChart()">📥 Download Expense Chart</button>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+      
+      <div class="card">
+        <h2 class="card-title">All Expenses by Category</h2>
+        <div style="height:300px"><canvas id="expense-chart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Last Month's Expenses by Category</h2>
+        <div style="height:300px"><canvas id="last-month-chart"></canvas></div>
+      </div>
+
+      <div class="card" style="grid-column:1/-1;">
+        <h2 class="card-title">Balance Over Time</h2>
+        <div style="height:300px"><canvas id="balance-chart"></canvas></div>
+      </div>
+
+      <div class="card" style="grid-column:1/-1;">
+        <h2 class="card-title">Monthly Income vs. Expense (Last 6 Months)</h2>
+        <div style="height:300px"><canvas id="monthly-summary-chart"></canvas></div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2024 Xpense Track. All Rights Reserved.</p>
+    <p>Built with passion to help you manage your finances.</p>
+  </footer>
+
+  <script>
+
+    // ---------------------- SAFE DATE ------------------------
+
+
+  // ---------------------- SAFE DATE ------------------------
+  function safeDate(d) {
+    if (!d) return null;
+    if (d instanceof Date) return d;
+    if (typeof d === "string" && d.includes("T")) return new Date(d);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return new Date(d + "T00:00:00");
+    const p = new Date(d);
+    return isNaN(p.getTime()) ? null : p;
+  }
+
+  // ---------------------- FORMAT RUPEE ------------------------
+  function formatRupee(amount) {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR"
+    }).format(amount || 0);
+  }
+
+  // ---------------------- LOAD FROM BACKEND ------------------------
+  async function fetchAllTransactions(userId) {
+    const res = await fetch(`/api/transactions/${userId}`);
+    return await res.json();
+  }
+
+  // ---------------------- APPLY RECURRING ------------------------
+  function getAllTransactionsWithOccurrences(transactions) {
+    const all = [];
+    const today = new Date();
+
+    transactions.forEach(t => {
+      if (!t.recurrence) {
+        all.push(t);
+        return;
+      }
+
+      let current = safeDate(t.recurrence.originalDate);
+      const end = t.recurrence.endDate ? safeDate(t.recurrence.endDate) : null;
+
+      while (current && current <= today && (!end || current <= end)) {
+        all.push({
+          ...t,
+          date: current.toISOString(),
+          isOccurrence: true,
+          originalId: t.id
+        });
+
+        if (t.recurrence.frequency === "weekly") current.setDate(current.getDate() + 7);
+        else if (t.recurrence.frequency === "monthly") {
+          const day = current.getDate();
+          current.setMonth(current.getMonth() + 1);
+          if (current.getDate() !== day) current.setDate(0);
+        }
+        else if (t.recurrence.frequency === "yearly") current.setFullYear(current.getFullYear() + 1);
+      }
+    });
+
+    return all;
+  }
+
+  // ---------------------- SUMMARY ------------------------
+  function updateSummary(list) {
+    const totalExp = list.filter(t => t.type === "expense")
+                         .reduce((s, t) => s + (parseFloat(t.amount) || 0), 0);
+
+    const totalInc = list.filter(t => t.type === "income")
+                         .reduce((s, t) => s + (parseFloat(t.amount) || 0), 0);
+
+    document.getElementById("summary-expense").textContent =
+      `Total Expenses: ${formatRupee(totalExp)}`;
+
+    document.getElementById("summary-income").textContent =
+      `Total Income: ${formatRupee(totalInc)}`;
+
+    document.getElementById("summary-balance").textContent =
+      `Net Balance: ${formatRupee(totalInc - totalExp)}`;
+  }
+
+  let expenseChart, lastMonthChart, balanceChart, monthlySummaryChart;
+
+  // ---------------------- RENDER EXPENSE CATEGORY CHART ------------------------
+  function renderExpenseChart(list) {
+    const expenses = list.filter(t => t.type === "expense");
+
+    const data = {};
+    expenses.forEach(t => {
+      if (!data[t.category]) data[t.category] = 0;
+      data[t.category] += parseFloat(t.amount) || 0;
+    });
+
+    const ctx = document.getElementById("expense-chart").getContext("2d");
+    if (expenseChart) expenseChart.destroy();
+
+    expenseChart = new Chart(ctx, {
+      type: "pie",
+      data: {
+        labels: Object.keys(data),
+        datasets: [{
+          data: Object.values(data),
+          backgroundColor: [
+            "#4f46e5","#7c3aed","#db2777","#f97316",
+            "#10b981","#0ea5e9","#f59e0b"
+          ]
+        }]
+      }
+    });
+  }
+
+  // ---------------------- LAST MONTH CHART ------------------------
+  function renderLastMonthChart(list) {
+    const now = new Date();
+    let lastMonth = now.getMonth();
+    let lastYear = now.getFullYear();
+    if (lastMonth === 0) {
+      lastMonth = 12;
+      lastYear--;
+    }
+
+    const data = {};
+    list.forEach(t => {
+      const d = safeDate(t.date);
+      if (!d) return;
+
+      if (t.type === "expense" &&
+          d.getMonth() + 1 === lastMonth &&
+          d.getFullYear() === lastYear) {
+
+        if (!data[t.category]) data[t.category] = 0;
+        data[t.category] += parseFloat(t.amount) || 0;
+      }
+    });
+
+    const ctx = document.getElementById("last-month-chart").getContext("2d");
+    if (lastMonthChart) lastMonthChart.destroy();
+
+    lastMonthChart = new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: Object.keys(data),
+        datasets: [{
+          data: Object.values(data),
+          backgroundColor: [
+            "#4f46e5","#7c3aed","#db2777","#f97316",
+            "#10b981","#0ea5e9","#f59e0b"
+          ]
+        }]
+      }
+    });
+  }
+
+  // ---------------------- BALANCE OVER TIME ------------------------
+  function renderBalanceChart(list) {
+    const sorted = [...list].sort((a, b) => safeDate(a.date) - safeDate(b.date));
+
+    let balance = 0;
+    const labels = [];
+    const values = [];
+
+    sorted.forEach(t => {
+      const d = safeDate(t.date);
+      if (!d) return;
+
+      if (t.type === "income") balance += parseFloat(t.amount) || 0;
+      else balance -= parseFloat(t.amount) || 0;
+
+      labels.push(d.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric"
+      }));
+      values.push(balance);
+    });
+
+    const ctx = document.getElementById("balance-chart").getContext("2d");
+    if (balanceChart) balanceChart.destroy();
+
+    balanceChart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [{
+          label: "Balance",
+          data: values,
+          borderColor: "#4f46e5",
+          backgroundColor: "rgba(79,70,229,0.1)",
+          tension: 0.3,
+          fill: true
+        }]
+      }
+    });
+  }
+
+  // ---------------------- MONTHLY SUMMARY CHART ------------------------
+  async function renderMonthlySummary(userId) {
+    const res = await fetch(`/api/stats/monthly-summary?user_id=${userId}`);
+    const data = await res.json();
+
+    const labels = data.map(x => {
+      const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      return `${m[x.month - 1]} ${x.year}`;
+    });
+
+    const incomes = data.map(x => x.total_income || 0);
+    const expenses = data.map(x => x.total_expense || 0);
+
+    const ctx = document.getElementById("monthly-summary-chart").getContext("2d");
+    if (monthlySummaryChart) monthlySummaryChart.destroy();
+
+    monthlySummaryChart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          { label: "Income", data: incomes, backgroundColor: "rgba(16,185,129,0.7)" },
+          { label: "Expenses", data: expenses, backgroundColor: "rgba(220,38,38,0.7)" }
+        ]
+      }
+    });
+  }
+
+  // ---------------------- DOWNLOAD CHART ------------------------
+  function downloadChart() {
+    const canvas = document.getElementById("expense-chart");
+    const link = document.createElement("a");
+    link.download = "expense-chart.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  // ---------------------- RESET & RELOAD CHARTS ------------------------
+  function reloadAllCharts(session) {
+    fetchAllTransactions(session.id).then(raw => {
+      const all = getAllTransactionsWithOccurrences(raw);
+      updateSummary(all);
+      renderExpenseChart(all);
+      renderLastMonthChart(all);
+      renderBalanceChart(all);
+      renderMonthlySummary(session.id);
+    });
+  }
+
+  // ---------------------- INIT ------------------------
+  document.addEventListener("DOMContentLoaded", async () => {
+    const session = JSON.parse(localStorage.getItem("session"));
+    if (!session) return (window.location.href = "/");
+
+    const userId = session.id;
+
+    // Theme setup
+    const themeToggle = document.getElementById("theme-toggle");
+    const lightIcon = themeToggle.querySelector(".light-icon");
+    const darkIcon = themeToggle.querySelector(".dark-icon");
+
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark") {
+      document.body.classList.add("dark-mode");
+      lightIcon.style.display = "none";
+      darkIcon.style.display = "inline";
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark-mode");
+
+      lightIcon.style.display = isDark ? "none" : "inline";
+      darkIcon.style.display = isDark ? "inline" : "none";
+
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+
+      setTimeout(() => reloadAllCharts(session), 100);
+    });
+
+    // Load data initially
+    const raw = await fetchAllTransactions(userId);
+    const all = getAllTransactionsWithOccurrences(raw);
+
+    updateSummary(all);
+    renderExpenseChart(all);
+    renderLastMonthChart(all);
+    renderBalanceChart(all);
+    renderMonthlySummary(userId);
+  });
+
+</script>
+
+
+</body>
+</html>

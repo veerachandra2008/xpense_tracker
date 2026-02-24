@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - Expense Tracker</title>
+  <style>
+    body {
+      --accent-color: #4f46e5;
+      --card-bg: rgba(30, 41, 59, 0.55);
+      --text-color: #f1f5f9;
+      --input-border: #475569;
+      font-family: system-ui, sans-serif;
+      display: flex; justify-content: center; align-items: center;
+      height: 100vh; margin: 0; overflow: hidden;
+      color: var(--text-color);
+    }
+
+    #bg-video {
+      position: fixed; right: 0; bottom: 0;
+      min-width: 100%; min-height: 100%;
+      object-fit: cover; z-index: -1; filter: brightness(0.6);
+    }
+
+    .theme-toggle {
+      position: absolute; top: 20px; right: 20px;
+      font-size: 1.5rem; cursor: pointer;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      border-radius: 14px;
+      padding: 2.5rem 2rem;
+      width: 100%; max-width: 380px;
+      text-align: center;
+      animation: slideUp 0.8s ease-out;
+    }
+
+    h2 {
+      margin-bottom: 1.5rem;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #f9fafb;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--input-border);
+      background: transparent;
+      color: var(--text-color);
+      margin-bottom: 1rem;
+      font-size: 1rem;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.85rem;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(45deg, #4f46e5, #7c3aed);
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .error {
+      color: #f87171;
+      font-size: 0.9rem;
+      min-height: 18px;
+      margin-bottom: 1rem;
+    }
+
+    a {
+      color: #818cf8;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Video -->
+  <video autoplay muted loop id="bg-video">
+    <source src="/static/back1.mp4" type="video/mp4">
+  </video>
+
+  <!-- Theme Toggle -->
+  <div class="theme-toggle" id="theme-toggle">
+    <span class="light-icon">☀️</span>
+    <span class="dark-icon" style="display:none;">🌙</span>
+  </div>
+
+  <!-- SIGNUP CARD -->
+  <div class="card">
+    <h2>Sign Up</h2>
+    <div id="error" class="error"></div>
+
+    <input type="text" id="username" placeholder="Username" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <input type="password" id="confirm" placeholder="Confirm Password" required>
+
+    <button id="signupBtn">Create Account</button>
+
+    <p class="message">
+      Already have an account? <a href="/login">Login</a>
+    </p>
+  </div>
+
+  <script>
+    // ---------------- THEME ----------------
+    const themeToggle = document.getElementById('theme-toggle');
+    const lightIcon = themeToggle.querySelector('.light-icon');
+    const darkIcon = themeToggle.querySelector('.dark-icon');
+
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+      lightIcon.style.display = 'none';
+      darkIcon.style.display = 'inline';
+    }
+
+    themeToggle.onclick = () => {
+      document.body.classList.toggle('dark-mode');
+      const dark = document.body.classList.contains('dark-mode');
+      lightIcon.style.display = dark ? 'none' : 'inline';
+      darkIcon.style.display = dark ? 'inline' : 'none';
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    };
+
+
+    // ---------------- SIGNUP (REAL MySQL API) ----------------
+    document.getElementById("signupBtn").onclick = async function () {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const confirm = document.getElementById("confirm").value.trim();
+      const errorEl = document.getElementById("error");
+
+      errorEl.textContent = "";
+
+      if (!username || !password || !confirm) {
+        errorEl.textContent = "⚠️ Please fill all fields.";
+        return;
+      }
+
+      if (password !== confirm) {
+        errorEl.textContent = "❌ Passwords do not match.";
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        const result = await response.json();
+
+        if (response.status === 201) {
+          alert("Account created! Please login.");
+          window.location.href = "/login";
+        } else {
+          errorEl.textContent = "❌ " + result.message;
+        }
+      }
+      catch (err) {
+        errorEl.textContent = "❌ Server error!";
+      }
+    };
+  </script>
+
+</body>
+</html>
